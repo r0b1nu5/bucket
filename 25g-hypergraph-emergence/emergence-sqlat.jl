@@ -6,6 +6,7 @@ include("this-filter-distance.jl")
 include("graph-tools.jl")
 include("coarse-grain.jl")
 include("gen-lattice.jl")
+include("call-hthis.jl")
 
 @info "############# START: $(now())"
 
@@ -33,15 +34,24 @@ end
 
 #################### INFERENCE ###################################
 
-ooi = [2,3,4]
-dmax = 3
+ooi = [2,3]
+dmax = 2
 zer0 = 1e-4
 λ = 0.1
 
 #Ainf,coeff,relerr = this(X,Y,ooi,dmax,λ)
 
+# #=
 dist_keep = 2.1
 Ainf,coeff,relerr = this_filter_distance(X,Y,ooi,dmax,dist_keep,coord,λ)
+# =#
+
+ #=
+xxx = call_hthis(X,Y,λ,6.,nothing,1)
+
+Ainf = Dict{Int64, Matrix{Float64}}(2 => xxx[1],
+				    3 => xxx[2])
+# =#
 
 k2Ainf = Dict{Int64,Any}(0 => Ainf)
 
@@ -52,7 +62,7 @@ m4max = 1.
 #m3max = (n*(n-1)*(n-2))
 m2 = [sum(abs.(Ainf[2][:,3]) .> zer0)/m2max,]
 m3 = [sum(abs.(Ainf[3][:,4]) .> zer0)/m3max,]
-m3 = [sum(abs.(Ainf[4][:,5]) .> zer0)/m4max,]
+m4 = [sum(abs.(Ainf[4][:,5]) .> zer0)/m4max,]
 m2true = [2*(n-1)^2+2*(n-1),]
 
 list_3edges = Vector{Vector{Tuple{Int64,Int64,Int64}}}()

@@ -82,7 +82,10 @@
 25e-kuramoto-hopf/temp/
 25f-hypergraph-followup/data/
 25f-hypergraph-followup/temp/
+25g-hypergraph-emergence/__pycache__/
+25g-hypergraph-emergence/code-yz/
 25g-hypergraph-emergence/data/
+25g-hypergraph-emergence/this.py
 26e-complex-kuramoto/data/
 26e-complex-kuramoto/output/
 26e-complex-kuramoto/venv/
