@@ -21,12 +21,13 @@ def read_input(path):
 
 
 X, dX, lam, k_screen = (read_input(p) for p in INPUT_FILES)
-
+X = X.T
+dX = dX.T
 
 # ---------------------------------------------------------------
 # 3. Run the function
 # ---------------------------------------------------------------
-scores, info = this_hierarchical(X, dX, lam, k_screen)
+scores, info = this_hierarchical(X, dX, lam=lam, k_screen=k_screen)
 
 ainf20 = np.array(scores["pair"])
 n = len(ainf20[0,:])
@@ -36,9 +37,16 @@ for i in range(n):
     for j in range(n):
         if i != j:
             a.append(np.array([i+1, j+1, ainf20[i,j]]))
-ainf2 = np.vstack(a)
+if len(a) > 0:
+    ainf2 = np.vstack(a)
+else:
+    ainf2 = []
 
-ainf3 = np.array(list(scores["tri"].values()))
+temp = [list(key) + [value] for key, value in scores["tri"].items()]
+if len(temp) > 0:
+    ainf3 = np.vstack(temp)
+else:
+    ainf3 = []
 
 # ---------------------------------------------------------------
 # 4. Write the outputs to CSV files

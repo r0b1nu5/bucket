@@ -8,8 +8,13 @@ function call_hthis(X::Matrix{Float64}, dX::Matrix{Float64}, λ::Float64, k_scre
 
 	run(`python3 run-hthis.py`)
 
-	Ainf2 = readdlm("ainf2-temp.csv",',')
-	Ainf3 = readdlm("ainf3-temp.csv",',')
+
+	raw = read("ainf2-temp.csv", String)
+	Ainf2 = isempty(strip(raw)) ? zeros(0,0) : readdlm("ainf2-temp.csv",',')
+	#Ainf2 = readdlm("ainf2-temp.csv",',')
+	raw = read("ainf3-temp.csv", String)
+	Ainf3 = isempty(strip(raw)) ? zeros(0,0) : readdlm("ainf3-temp.csv",',')
+	#Ainf3 = readdlm("ainf3-temp.csv",',')
 
 	rm("X-temp.csv")
 	rm("dX-temp.csv")

@@ -10,7 +10,7 @@ include("call-hthis.jl")
 
 @info "############# START: $(now())"
 
-n = 8
+n = 32
 T = 500
 ks = [1,2]
 
@@ -26,7 +26,7 @@ amplitude = 1.
 X = amplitude*(rand(n^2,T) .- .5)
 Y = f_kuramoto(X,zeros(n^2),B,1.,π/4)
 
- #= # Normalizing the states
+# #= # Normalizing the states
 for i in 1:size(X)[1]
 	X[i,:] = X[i,:]./mean(X[i,:])
 end
@@ -37,16 +37,16 @@ end
 ooi = [2,3]
 dmax = 2
 zer0 = 1e-4
-λ = 0.1
+λ = .01
 
 #Ainf,coeff,relerr = this(X,Y,ooi,dmax,λ)
 
-# #=
+ #=
 dist_keep = 2.1
 Ainf,coeff,relerr = this_filter_distance(X,Y,ooi,dmax,dist_keep,coord,λ)
 # =#
 
- #=
+# #=
 xxx = call_hthis(X,Y,λ,6.,nothing,1)
 
 Ainf = Dict{Int64, Matrix{Float64}}(2 => xxx[1],
@@ -62,7 +62,7 @@ m4max = 1.
 #m3max = (n*(n-1)*(n-2))
 m2 = [sum(abs.(Ainf[2][:,3]) .> zer0)/m2max,]
 m3 = [sum(abs.(Ainf[3][:,4]) .> zer0)/m3max,]
-m4 = [sum(abs.(Ainf[4][:,5]) .> zer0)/m4max,]
+#m4 = [sum(abs.(Ainf[4][:,5]) .> zer0)/m4max,]
 m2true = [2*(n-1)^2+2*(n-1),]
 
 list_3edges = Vector{Vector{Tuple{Int64,Int64,Int64}}}()
@@ -88,6 +88,7 @@ for i in 1:size(Ainf[3])[1]
 	global mag3 += abs.(Ainf[3][i,4]*(X[a,:].*X[b,:]))
 end
 contribution3 = [median(mag3),]
+ #=
 global mag4 = zeros(size(X)[2])
 for i in 1:size(Ainf[4])[1]
 	a = Int64(Ainf[4][i,2])
@@ -96,6 +97,7 @@ for i in 1:size(Ainf[4])[1]
 	global mag4 += abs.(Ainf[4][i,5]*(X[a,:].*X[b,:].*X[c,:]))
 end
 contribution4 = [median(mag4),]
+# =#
 
 distances = Vector{Int64}[]
 
@@ -111,37 +113,54 @@ for k in ks
 
 	A,B,coord = gen_square_lattice(n)
 #	Ainf2,coeff2,relerr2 = this(X2,Y2,ooi,dmax,λ)
-	Ainf2,coeff2,relerr2 = this_filter_distance(X2,Y2,ooi,dmax,dist_keep,coord,λ)
+#	Ainf2,coeff2,relerr2 = this_filter_distance(X2,Y2,ooi,dmax,dist_keep,coord,λ)
+# #=
+	xxx = call_hthis(X2,Y2,λ,6.,nothing,1)
+	
+	Ainf2 = Dict{Int64, Matrix{Float64}}(2 => xxx[1],
+					     3 => xxx[2])
+# =#
+
 
 	global k2Ainf[k] = Ainf2
 
-	push!(m2,sum(abs.(Ainf2[2][:,3]) .> zer0))
-	push!(m3,sum(abs.(Ainf2[3][:,4]) .> zer0))
-	#push!(m2,sum(abs.(Ainf2[2][:,3]) .> zer0)/(nc*(nc-1)))
-	#push!(m3,sum(abs.(Ainf2[3][:,4]) .> zer0)/(nc*(nc-1)*(nc-2)))
+	if length(Ainf2[2]) > 0
+		push!(m2,sum(abs.(Ainf2[2][:,3]) .> zer0))
 	
-	push!(list_3edges,Tuple{Int64,Int64,Int64}[])
-	for i in 1:size(Ainf2[3])[1]
-		if abs(Ainf2[3][i,4]) > zer0
-			push!(list_3edges[end],(Ainf2[3][i,1],Ainf2[3][i,2],Ainf2[3][i,3]))
+		# Contribution of 2-edges to the dynamics
+		mag2 = zeros(size(X2)[2])
+		for i in 1:size(Ainf2[2])[1]
+			a = Int64(Ainf2[2][i,2])
+			mag2 += abs.(Ainf2[2][i,3]*X2[a,:])
 		end
+		push!(contribution2,median(mag2))
+	else
+		push!(m2,0)
+		push!(contribution2,0)
+	end
+	if length(Ainf2[3]) > 0
+		push!(m3,sum(abs.(Ainf2[3][:,4]) .> zer0))
+	
+		push!(list_3edges,Tuple{Int64,Int64,Int64}[])
+		for i in 1:size(Ainf2[3])[1]
+			if abs(Ainf2[3][i,4]) > zer0
+				push!(list_3edges[end],(Ainf2[3][i,1],Ainf2[3][i,2],Ainf2[3][i,3]))
+			end
+		end
+		# Contribution of 3-edges to the dynamics
+		mag3 = zeros(size(X2)[2])
+		for i in 1:size(Ainf2[3])[1]
+			a = Int64(Ainf2[3][i,2])
+			b = Int64(Ainf2[3][i,3])
+			mag3 += abs.(Ainf2[3][i,4]*(X2[a,:].*X2[b,:]))
+		end
+		push!(contribution3,median(mag3))
+	else
+		push!(m3,0)
+		push!(contribution3,0)
 	end
 
-	# Contribution of 2-edges to the dynamics
-	mag2 = zeros(size(X2)[2])
-	for i in 1:size(Ainf2[2])[1]
-		a = Int64(Ainf2[2][i,2])
-		mag2 += abs.(Ainf2[2][i,3]*X2[a,:])
-	end
-	push!(contribution2,median(mag2))
-	# Contribution of 3-edges to the dynamics
-	mag3 = zeros(size(X2)[2])
-	for i in 1:size(Ainf2[3])[1]
-		a = Int64(Ainf2[3][i,2])
-		b = Int64(Ainf2[3][i,3])
-		mag3 += abs.(Ainf2[3][i,4]*(X2[a,:].*X2[b,:]))
-	end
-	push!(contribution3,median(mag3))
+ #=
 	mag4 = zeros(size(X)[2])
 	for i in 1:size(Ainf2[4])[1]
 		a = Int64(Ainf2[4][i,2])
@@ -150,6 +169,7 @@ for k in ks
 		mag4 += abs.(Ainf[4][i,5]*(X[a,:].*X[b,:].*X[c,:]))
 	end
 	push!(contribution4,median(mag4))
+# =#
 end
 
 
